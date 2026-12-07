@@ -29,6 +29,16 @@ class Settings(BaseSettings):
     max_interview_minutes: float = 10
 
     @model_validator(mode="after")
+    def no_test_values_with_real_providers(self):
+        for provider, real, name in (("stt_provider", "deepgram", "stt_model"),
+                                     ("llm_provider", "anthropic", "llm_model"),
+                                     ("tts_provider", "deepgram", "tts_voice")):
+            value = getattr(self, name)
+            if getattr(self, provider) == real and value in ("fail", "timeout", "invalid"):
+                raise ValueError(f"{name.upper()}={value} is a stand-in test value; set a real one")
+        return self
+
+    @model_validator(mode="after")
     def providers_have_keys(self):
         for capability, real in (("stt", "deepgram"), ("llm", "anthropic"), ("tts", "deepgram")):
             key = getattr(self, f"{capability}_api_key")

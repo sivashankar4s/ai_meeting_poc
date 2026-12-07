@@ -148,20 +148,26 @@ async def interviewer(ctx: JobContext) -> None:
     await publish({"type": "state", "status": SessionStatus.JOINED})
 
     snapshot = row.profile_snapshot
-    stt = create_stt(settings, load_keyterms(snapshot["role"]))
-    tts = create_tts(settings)
-    log("providers_ready", session_id, stt=settings.stt_provider, tts=settings.tts_provider,
-        llm=settings.llm_provider)
-    recorder = TranscriptRecorder(factory, session_id, publish, settings.stt_provider, stt.model)
-    pipeline = VoicePipeline(ctx, recorder, stt, tts, ctx.proc.userdata["vad"],
-                             tts_provider=settings.tts_provider, on_stt_lost=lambda: fail("stt_failed"))
-    await pipeline.start(candidate)
+    try:
+        stt = create_stt(settings, load_keyterms(snapshot["role"]))
+        tts = create_tts(settings)
+        log("providers_ready", session_id, stt=settings.stt_provider, tts=settings.tts_provider,
+            llm=settings.llm_provider)
+        recorder = TranscriptRecorder(factory, session_id, publish, settings.stt_provider, stt.model)
+        pipeline = VoicePipeline(ctx, recorder, stt, tts, ctx.proc.userdata["vad"],
+                                 tts_provider=settings.tts_provider, on_stt_lost=lambda: fail("stt_failed"))
+        await pipeline.start(candidate)
 
-    interview = InterviewLoop(
-        factory, session_id, snapshot, pipeline.voice, publish, create_llm(settings), finish,
-        llm_provider=settings.llm_provider,
-        duration_seconds=min(snapshot["duration_minutes"], settings.max_interview_minutes) * 60,
-    )
+        interview = InterviewLoop(
+            factory, session_id, snapshot, pipeline.voice, publish, create_llm(settings), finish,
+            llm_provider=settings.llm_provider,
+            duration_seconds=min(snapshot["duration_minutes"], settings.max_interview_minutes) * 60,
+        )
+    except Exception as exc:
+        # without this the candidate sees "connected" and nothing ever happens
+        log("provider_setup_failed", session_id, error=type(exc).__name__)
+        await fail("provider_setup_failed")
+        raise
     recorder.interview = interview
 
     async def retry_speech(_data) -> str:

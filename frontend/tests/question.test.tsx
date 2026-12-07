@@ -64,6 +64,7 @@ describe("interview questions", () => {
     ["all_questions_done", /interview is complete/i],
     ["time_expired", /time is up/i],
     ["stt_failed", /technical problem/i],
+    ["provider_setup_failed", /could not start/i],
     ["connection_lost", /connection was lost/i],
   ])("explains the end reason %s", async (reason, message) => {
     const { flow, h } = await live(reason);

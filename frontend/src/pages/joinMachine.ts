@@ -47,6 +47,7 @@ const END_MESSAGES: Record<string, string> = {
   internal_error: "The interview stopped because of a technical problem. Your answers are saved.",
   agent_restarted: "The interview stopped because of a technical problem. Your answers are saved.",
   connection_lost: "The connection was lost.",
+  provider_setup_failed: "The interview could not start because a speech or AI service is not set up correctly.",
 };
 const FINISHED: Screen[] = ["refused", "agent_unavailable", "ended"];
 
