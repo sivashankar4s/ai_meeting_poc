@@ -188,3 +188,20 @@ async def test_line_cut_off_mid_speech_is_still_in_the_transcript(factory):
     await asyncio.gather(task, return_exceptions=True)
     async with factory() as db:
         assert [t.kind for t in await turns.list_turns(db, sid)] == ["GREETING"]
+
+
+async def test_the_spoken_turn_is_known_while_speaking(factory):
+    class Watching(Speaker):
+        seen = []
+
+        async def say(self, text):
+            self.seen.append(self.loop.line_turn_id)
+            return await super().say(text)
+
+    speaker = Watching()
+    loop, sid, _, _ = await setup(factory, Judge(), speaker=speaker, count=1)
+    speaker.loop = loop
+    await loop.run()
+    async with factory() as db:
+        interviewer = [t.id for t in await turns.list_turns(db, sid) if t.speaker == "INTERVIEWER"]
+    assert speaker.seen == interviewer

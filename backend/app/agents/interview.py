@@ -56,6 +56,7 @@ class InterviewLoop:
         self.questions = snapshot["questions"][: snapshot["question_count"]]
         self.current_question_id: uuid.UUID | None = None
         self.last_line = ""
+        self.line_turn_id: uuid.UUID | None = None  # for usage records
         self._answers: deque[Answer | None] = deque()
         self._changed = asyncio.Event()
         self._speaking = False
@@ -290,6 +291,7 @@ class InterviewLoop:
         async with self.factory() as db:
             turn = await turns.add_turn(db, self.session_id, Speaker.INTERVIEWER, kind, text, started,
                                         started, question_id=self.current_question_id)
+        self.line_turn_id = turn.id
         audio_at = await self.speaker.say(text)
         async with self.factory() as db:
             await db.execute(update(ConversationTurn).where(ConversationTurn.id == turn.id)

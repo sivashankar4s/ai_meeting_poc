@@ -54,7 +54,7 @@ IDs are unique across the whole POC.
 
 ### Measurable Outcomes
 
-- **SC-008**: Every completed session has a retrievable report with 100% of its AI usage accounted for and a cost estimate split by capability.
+- **SC-008**: Every completed session has a retrievable report with every AI provider call recorded, usage the provider did not report flagged as unknown rather than omitted, and a cost estimate split by capability.
 
 ## Assumptions
 

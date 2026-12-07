@@ -29,15 +29,18 @@ async def record(db, session_id: uuid.UUID, capability: Capability, provider: st
 
 async def link_turn(db, session_id: uuid.UUID, capability: Capability, turn_id: uuid.UUID,
                     latency_ms: int | None) -> None:
-    """Attach a turn and its latency to the newest usage row that has no turn yet."""
-    row = await db.scalar(
+    """Attach a turn to every usage row recorded since the previous turn. Streaming speech-to-text
+    reports usage in pieces, so the turn's latency goes on the newest piece only."""
+    unlinked = (await db.execute(
         select(ProviderUsage)
         .where(ProviderUsage.session_id == session_id, ProviderUsage.capability == capability,
                ProviderUsage.turn_id.is_(None), ProviderUsage.outcome == Outcome.OK)
-        .order_by(ProviderUsage.created_at.desc())
-        .limit(1)
-    )
-    if row:
-        row.turn_id, row.latency_ms = turn_id, latency_ms
-        await db.commit()
-        log("provider_call_linked", session_id, usage_id=row.id, turn_id=turn_id)
+        .order_by(ProviderUsage.created_at)
+    )).scalars().all()
+    if not unlinked:
+        return
+    for row in unlinked:
+        row.turn_id = turn_id
+    unlinked[-1].latency_ms = latency_ms
+    await db.commit()
+    log("provider_call_linked", session_id, turn_id=turn_id, usage_ids=[r.id for r in unlinked])

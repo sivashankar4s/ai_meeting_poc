@@ -31,7 +31,11 @@ session_id, question_id, status (NOT_ASKED | ASKED | ANSWERED | SKIPPED), follow
 
 ## ProviderUsage
 id, session_id, turn_id?, capability (STT | LLM | TTS), provider, model, input_tokens?, output_tokens?,
-cache_read_tokens?, audio_seconds?, characters?, latency_ms, estimated_cost_usd?, attempt, outcome (OK | ERROR | TIMEOUT | REFUSED), created_at.
+cache_read_tokens?, audio_seconds?, characters?, latency_ms?, estimated_cost_usd?, attempt, outcome (OK | ERROR | TIMEOUT | REFUSED), created_at.
+
+One row per attempt, retries included. `turn_id` is empty for usage that belongs to no turn (silence after the last
+answer, speech-to-text failures, typed evaluations). `latency_ms` is empty for failed speech attempts and for all but
+the newest speech-to-text row of a turn.
 
 ## TurnLatency
 session_id, turn_id, speech_end_to_audio_ms.

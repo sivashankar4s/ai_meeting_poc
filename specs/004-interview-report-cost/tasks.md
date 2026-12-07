@@ -85,3 +85,9 @@ interview is measured.
 - Beyond the list: interviewer lines are now stored when speech starts, so one cut off by the end of
   a session is kept (`backend/app/agents/interview.py`).
 - T015: the "View report" link is visible to the candidate, per the open-access decision.
+
+## Phase 5: Analysis Remediation (2026-12-07)
+
+- [X] T021 [US1] Record the turn ID on text-to-speech usage and link all speech-to-text usage since the previous turn, in `backend/app/agents/interview.py`, `backend/app/agents/transcription.py` and `backend/app/telemetry/usage.py` (data-model.md `ProviderUsage.turn_id`, `ProviderUsage.latency_ms`)
+- [X] T022 [US1] Record one usage row per failed speech attempt, retries included, in `backend/app/agents/transcription.py` (data-model.md `ProviderUsage.attempt`)
+- [X] T023 Update the report body contract in `specs/000-overview/contracts/api.md`, the usage rules in `specs/000-overview/data-model.md` and SC-008 in `spec.md`

@@ -19,6 +19,8 @@ Join token: short-lived (10 minutes to connect), limited to that one room, ident
 
 ## Report body
 `session {id, candidate_ref, status, end_reason, duration_seconds}`, `profile {role, experience_years, topics}`,
-`questions[] {question, status, answers[], followups[], evaluations[]}`, `transcript[]`,
-`usage {by_capability {STT, LLM, TTS: {calls, units, avg_latency_ms, cost_usd}}, total_cost_usd, cost_complete, pricing_as_of}`,
+`questions[] {question_id, question, topic, status, answers[] {turn_id, text}, followups[] {turn_id, text},
+evaluations[] {id, source: interview|typed, is_followup, assessment, demonstrated_concepts[], missing_concepts[],
+rationale, confidence, proposed_action, applied_action, follow_up_question, answer_turn_ids[], model, error}}`, `transcript[]`,
+`usage {by_capability {STT, LLM, TTS: {calls, unknown_cost_calls, units, avg_latency_ms, cost_usd}}, total_cost_usd, cost_complete, pricing_as_of}`,
 `latency {turns, p90_ms}`, `failures[]`, `recording?`.

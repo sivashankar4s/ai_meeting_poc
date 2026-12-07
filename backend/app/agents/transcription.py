@@ -33,6 +33,7 @@ class TranscriptRecorder:
         self.tracker = RepeatTracker()
         self.interview = None  # when set, the interview decides about repeats
         self._lock = asyncio.Lock()
+        self._failed_attempts: dict[tuple, int] = {}
 
     async def on_turn(self, text: str, confidence: float | None, started: float, ended: float,
                       delay: float | None) -> None:
@@ -66,25 +67,31 @@ class TranscriptRecorder:
 
     async def on_usage(self, audio_seconds: float) -> None:
         async with self._lock, self.factory() as db:
+            self._failed_attempts.pop((Capability.STT, None), None)
             await usage.record(db, self.session_id, Capability.STT, self.provider, self.model,
                                audio_seconds=audio_seconds)
 
     async def on_failure(self) -> None:
-        async with self._lock, self.factory() as db:
-            await usage.record(db, self.session_id, Capability.STT, self.provider, self.model,
-                               outcome=Outcome.ERROR, attempt=STT_MAX_RETRIES + 1)
+        """Speech-to-text gave up. The failed attempts are already recorded."""
         await self.publish({"type": "error", "code": "stt_failed"})
 
-    async def on_speech(self, provider: str, model: str, metrics) -> None:
+    async def on_provider_error(self, capability: str, provider: str, model: str,
+                                turn_id=None) -> None:
+        """One row per failed attempt, retries included."""
         async with self._lock, self.factory() as db:
-            await usage.record(db, self.session_id, Capability.TTS, provider, model,
-                               characters=metrics.characters_count, audio_seconds=metrics.audio_duration,
-                               latency_ms=round(max(metrics.ttfb, 0) * 1000))
+            key = (capability, turn_id)  # each spoken line has its own attempts
+            attempt = self._failed_attempts.get(key, 0) + 1
+            self._failed_attempts[key] = attempt
+            await usage.record(db, self.session_id, Capability(capability), provider, model,
+                               turn_id=turn_id, outcome=Outcome.ERROR, attempt=attempt)
 
-    async def on_speech_failure(self, provider: str, model: str) -> None:
+    async def on_speech(self, provider: str, model: str, metrics, turn_id=None) -> None:
         async with self._lock, self.factory() as db:
+            self._failed_attempts.pop((Capability.TTS, turn_id), None)
             await usage.record(db, self.session_id, Capability.TTS, provider, model,
-                               outcome=Outcome.ERROR, attempt=TTS_MAX_RETRIES + 1)
+                               turn_id=turn_id, characters=metrics.characters_count,
+                               audio_seconds=metrics.audio_duration,
+                               latency_ms=round(max(metrics.ttfb, 0) * 1000))
 
     async def drain(self) -> None:
         async with self._lock:
@@ -150,7 +157,7 @@ class VoicePipeline:
         self.voice = Voice(self.session)
 
         def on_tts(metrics) -> None:
-            self.run(recorder.on_speech(tts_provider, tts.model, metrics))
+            self.run(recorder.on_speech(tts_provider, tts.model, metrics, self._line_turn()))
 
         stt.on("metrics_collected", lambda m: self.run(recorder.on_usage(m.audio_duration)))
         tts.on("metrics_collected", on_tts)
@@ -160,16 +167,21 @@ class VoicePipeline:
         @self.session.on("error")
         def on_error(event) -> None:
             error = event.error
-            if error.recoverable:
-                return
             if error.type == "stt_error":
-                log("stt_failed", recorder.session_id, error=type(error.error).__name__)
-                self.run(recorder.on_failure())
-                self.run(on_stt_lost())
+                self.run(recorder.on_provider_error("STT", recorder.provider, recorder.model))
+                if not error.recoverable:
+                    log("stt_failed", recorder.session_id, error=type(error.error).__name__)
+                    self.run(recorder.on_failure())
+                    self.run(on_stt_lost())
             elif error.type == "tts_error":
-                log("tts_failed", recorder.session_id, error=type(error.error).__name__)
-                self.voice.failed = True
-                self.run(recorder.on_speech_failure(tts_provider, tts.model))
+                self.run(recorder.on_provider_error("TTS", tts_provider, tts.model, self._line_turn()))
+                if not error.recoverable:
+                    log("tts_failed", recorder.session_id, error=type(error.error).__name__)
+                    self.voice.failed = True
+
+    def _line_turn(self):
+        """The interviewer turn being spoken, read when the event happens."""
+        return self.recorder.interview.line_turn_id if self.recorder.interview else None
 
     def run(self, coro) -> None:
         task = asyncio.create_task(coro)
