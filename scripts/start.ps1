@@ -3,6 +3,16 @@ $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root ".local\logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
 
+# Some terminals pass a variable twice with different casing (e.g. WINDIR and windir), which makes
+# Start-Process fail in Windows PowerShell 5.1. Keep one of each; this affects only this script.
+cmd /c set | Where-Object { $_ -match '^[^=]+=' } | ForEach-Object { $_.Split('=', 2)[0] } |
+    Group-Object { $_.ToUpperInvariant() } | Where-Object Count -gt 1 | ForEach-Object {
+        $name = $_.Group[0]
+        $value = [Environment]::GetEnvironmentVariable($name)
+        foreach ($copy in $_.Group) { [Environment]::SetEnvironmentVariable($copy, $null) }
+        [Environment]::SetEnvironmentVariable($name, $value)
+    }
+
 function Test-Port($port) { [bool](Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) }
 
 function Start-Service-Hidden($name, $port, $exe, $arguments, $dir) {
