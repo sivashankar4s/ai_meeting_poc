@@ -1,0 +1,10 @@
+# For trying the evaluator on typed answers (POST /sessions/{id}/evaluations).
+# Written for the Runnable/Callable question; expected categories are not lead-validated.
+question_topic: Multithreading
+answers:
+  strong: >
+    Runnable's run method returns nothing. Callable's call method returns a value, which we get
+    through a Future once the executor has run the task.
+  partial: Runnable is used for tasks that run on a thread, and it does not return anything.
+  wrong: Runnable returns a result and Callable is only for tasks without a return value.
+  empty_of_content: I am not sure, I have not used those.

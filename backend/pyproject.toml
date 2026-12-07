@@ -1,0 +1,28 @@
+[project]
+name = "ai-mock-interview-backend"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "livekit-agents>=1.9,<2",
+  "livekit-api>=1.1",
+  "fastapi",
+  "uvicorn",
+  "sqlalchemy[asyncio]>=2,<3",
+  "asyncpg",
+  "alembic",
+  "pydantic-settings",
+  "pyyaml",
+  "livekit-plugins-deepgram>=1.9,<2",
+  "livekit-plugins-silero>=1.9,<2",
+  "anthropic>=1,<2",
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "httpx", "ruff"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,13 @@
+# Technical terms passed to speech-to-text, keyed by role.
+Senior Java Developer:
+  - JVM
+  - Runnable
+  - Callable
+  - Future
+  - hashCode
+  - garbage collector
+  - multithreading
+  - Spring Boot
+  - auto-configuration
+  - microservices
+  - circuit breaker

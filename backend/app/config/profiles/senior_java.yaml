@@ -1,0 +1,24 @@
+name: Senior Java Developer (sample)
+role: Senior Java Developer
+experience_years: 8
+topics: [Core Java, JVM, Multithreading, Spring Boot, Microservices]
+duration_minutes: 10
+question_count: 5
+max_followups_per_question: 1
+# PLACEHOLDER questions: a competency lead must replace these before feature 003.
+questions:
+  - topic: Core Java
+    text: "PLACEHOLDER: Explain the difference between equals and hashCode."
+    expected_concepts: ["Equal objects must have equal hash codes"]
+  - topic: JVM
+    text: "PLACEHOLDER: What does the garbage collector do?"
+    expected_concepts: ["Reclaims memory of unreachable objects"]
+  - topic: Multithreading
+    text: "PLACEHOLDER: Explain Runnable and Callable."
+    expected_concepts: ["Runnable returns no result", "Callable returns a result"]
+  - topic: Spring Boot
+    text: "PLACEHOLDER: What is auto-configuration?"
+    expected_concepts: ["Configures beans based on the classpath and properties"]
+  - topic: Microservices
+    text: "PLACEHOLDER: How do you handle a failing downstream service?"
+    expected_concepts: ["Timeouts", "Circuit breaker"]

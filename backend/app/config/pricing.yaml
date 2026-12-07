@@ -1,0 +1,25 @@
+# Estimated unit prices in USD. A model that is not listed has unknown cost (never zero).
+# After editing, run: uv run python -m app.telemetry.recompute
+# Units: llm = per 1,000,000 tokens; stt = per audio minute; tts = per 1,000 characters.
+
+- {capability: LLM, provider: anthropic, model: claude-opus-5-5, input: "4", output: "20", cache_read: "0.20",
+   as_of: 2026-11-03, source: "Anthropic API pricing (Claude Code reference, cached)"}
+- {capability: LLM, provider: anthropic, model: claude-haiku-5-5, input: "0.10", output: "0.50", cache_read: "0.01",
+   as_of: 2026-11-03, source: "Anthropic API pricing (cached); rate for prompts up to 100K tokens"}
+# Models a server-side refusal fallback may answer with.
+- {capability: LLM, provider: anthropic, model: claude-opus-5, input: "5", output: "25",
+   as_of: 2026-11-03, source: "Anthropic API pricing (cached)"}
+- {capability: LLM, provider: anthropic, model: claude-opus-4-8, input: "5", output: "25",
+   as_of: 2026-11-03, source: "Anthropic API pricing (cached)"}
+
+# Nova-3 monolingual streaming, pay as you go. 0.0048 is labelled promotional (previous price 0.0077)
+# with no end date. addon_per_minute is Keyterm Prompting, which this app uses.
+- {capability: STT, provider: deepgram, model: nova-3, per_minute: "0.0048", addon_per_minute: "0.0013",
+   as_of: 2026-12-07, source: "https://deepgram.com/pricing"}
+- {capability: TTS, provider: deepgram, model: aura-2, model_prefix: true, per_1k_characters: "0.030",
+   as_of: 2026-12-07, source: "https://deepgram.com/pricing"}
+
+# Stand-in providers cost nothing and say nothing about real cost.
+- {capability: LLM, provider: fake, model: fake-llm, stand_in: true, as_of: 2026-12-07}
+- {capability: STT, provider: fake, model: fake-stt, stand_in: true, as_of: 2026-12-07}
+- {capability: TTS, provider: fake, model: fake-tts, stand_in: true, as_of: 2026-12-07}
