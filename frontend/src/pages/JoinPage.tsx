@@ -1,12 +1,13 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { InterviewRoom } from "../components/InterviewRoom/InterviewRoom";
 import { api } from "../services/api";
+import { requestCamera } from "../services/camera";
 import { createRoom, requestMic } from "../services/room";
 import type { Profile } from "../types/session";
 import { JoinFlow } from "./joinMachine";
 
 export function JoinPage() {
-  const [flow] = useState(() => new JoinFlow({ api, requestMic, createRoom }));
+  const [flow] = useState(() => new JoinFlow({ api, requestMic, requestCamera, createRoom }));
   const state = useSyncExternalStore(flow.subscribe, flow.getState);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [profileId, setProfileId] = useState("");
@@ -37,8 +38,16 @@ export function JoinPage() {
       </section>
     );
   }
+  if (state.screen === "camera_unavailable") {
+    return (
+      <section>
+        <p role="alert">{state.message}</p>
+        <button type="button" onClick={() => void flow.retry()}>Retry</button>
+      </section>
+    );
+  }
   if (state.screen !== "pre_join") {
-    return <InterviewRoom state={state} onLeave={() => void flow.leave()} onStartAudio={() => void flow.startAudio()} onRetrySpeech={() => void flow.retrySpeech()} />;
+    return <InterviewRoom state={state} onLeave={() => void flow.leave()} onStartAudio={() => void flow.startAudio()} onRetrySpeech={() => void flow.retrySpeech()} onRestoreCamera={() => void flow.restoreCamera()} />;
   }
   return (
     <form onSubmit={submit}>
@@ -56,6 +65,7 @@ export function JoinPage() {
         <input value={candidateRef} maxLength={64} required onChange={(e) => setCandidateRef(e.target.value)} />
       </label>
       <p>Your voice is processed by AI services during this interview. Use test data only.</p>
+      <p>A camera is required. Your video is shown only to you. It is not stored, analysed or sent anywhere.</p>
       <label className="consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         I agree to my voice being processed by AI services.

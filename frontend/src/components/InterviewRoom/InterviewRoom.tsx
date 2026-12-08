@@ -1,11 +1,12 @@
 import type { State } from "../../pages/joinMachine";
 import { Avatar } from "../Avatar/Avatar";
 import { InterviewControls } from "../InterviewControls/InterviewControls";
+import { SelfView } from "../SelfView/SelfView";
 import { TranscriptPanel } from "../TranscriptPanel/TranscriptPanel";
 import { QuestionView } from "./QuestionView";
 
 const STATUS: Partial<Record<State["screen"], string>> = {
-  requesting_mic: "Waiting for microphone permission…",
+  requesting_mic: "Waiting for microphone and camera permission…",
   connecting: "Connecting…",
   waiting_for_agent: "Waiting for the AI interviewer…",
   live: "Connected to the AI interviewer.",
@@ -17,16 +18,20 @@ interface Props {
   onLeave: () => void;
   onStartAudio: () => void;
   onRetrySpeech: () => void;
+  onRestoreCamera: () => void;
 }
 
-export function InterviewRoom({ state, onLeave, onStartAudio, onRetrySpeech }: Props) {
+export function InterviewRoom({ state, onLeave, onStartAudio, onRetrySpeech, onRestoreCamera }: Props) {
   const inRoom = ["waiting_for_agent", "live", "reconnecting"].includes(state.screen);
   return (
     <section>
       <p role="status">{STATUS[state.screen] ?? state.message}</p>
       {inRoom && (
         <>
-          <Avatar voice={state.voice} unavailable={state.avatarUnavailable} />
+          <div className="stage">
+            <Avatar voice={state.voice} unavailable={state.avatarUnavailable} />
+            {state.camera && <SelfView camera={state.camera} lost={state.cameraLost} error={state.cameraError} onRestore={onRestoreCamera} />}
+          </div>
           {state.question && <QuestionView question={state.question} speechFailed={state.speechFailed} onRetry={onRetrySpeech} />}
           <p>{state.micDetected ? "✓ Microphone detected." : "Say something to test your microphone."}</p>
           {state.audioBlocked && <button type="button" onClick={onStartAudio}>Enable sound</button>}

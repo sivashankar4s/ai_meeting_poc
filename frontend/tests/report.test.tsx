@@ -48,8 +48,8 @@ describe("report link", () => {
   it("is offered when an interview has ended", () => {
     const state = { screen: "ended" as const, message: "Done.", micDetected: true, audioBlocked: false,
       transcript: [], notice: "", question: null, speechFailed: false, sessionId: "abc",
-      voice: null, avatarUnavailable: false };
-    render(<InterviewRoom state={state} onLeave={() => {}} onStartAudio={() => {}} onRetrySpeech={() => {}} />);
+      voice: null, avatarUnavailable: false, camera: null, cameraLost: false, cameraError: "" };
+    render(<InterviewRoom state={state} onLeave={() => {}} onStartAudio={() => {}} onRetrySpeech={() => {}} onRestoreCamera={() => {}} />);
     expect(screen.getByRole("link", { name: "View report" }).getAttribute("href")).toBe("/report/abc");
   });
 });

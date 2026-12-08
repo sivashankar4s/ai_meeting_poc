@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JoinFlow, type Deps } from "../src/pages/joinMachine";
 import type { RoomHandlers } from "../src/services/room";
 import { ApiError } from "../src/services/api";
+import { fakeCamera } from "./fakeCamera";
 
 function setup(over: Partial<Deps["api"]> = {}, mic: () => Promise<void> = async () => {}) {
   let handlers!: RoomHandlers;
@@ -13,7 +14,7 @@ function setup(over: Partial<Deps["api"]> = {}, mic: () => Promise<void> = async
     ...over,
   };
   const room = { connect: vi.fn(async () => {}), disconnect: vi.fn(async () => {}), startAudio: vi.fn(async () => {}), retrySpeech: vi.fn(async () => {}) };
-  const flow = new JoinFlow({ api, requestMic: mic, createRoom: (h) => ((handlers = h), room) });
+  const flow = new JoinFlow({ api, requestMic: mic, requestCamera: async () => fakeCamera(), createRoom: (h) => ((handlers = h), room) });
   const start = () => flow.start({ profileId: "p", candidateRef: "c", consent: true });
   return { flow, api, room, start, h: () => handlers };
 }

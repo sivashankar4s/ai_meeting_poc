@@ -5,6 +5,7 @@ import { FULL, nextOpening, SILENCE } from "../src/components/Avatar/mouth";
 import { InterviewRoom } from "../src/components/InterviewRoom/InterviewRoom";
 import { JoinFlow } from "../src/pages/joinMachine";
 import type { RoomHandlers, VoiceLevel } from "../src/services/room";
+import { fakeCamera } from "./fakeCamera";
 
 const FRAME = 16;
 const UNAVAILABLE = "The animated interviewer is not available. The interview continues with voice and text.";
@@ -98,6 +99,7 @@ describe("join flow and interviewer voice", () => {
         end: async () => {},
       },
       requestMic: async () => {},
+      requestCamera: async () => fakeCamera(),
       createRoom: (h) => ((handlers = h), room),
     });
     await flow.start({ profileId: "p", candidateRef: "c", consent: true });
@@ -119,7 +121,7 @@ describe("join flow and interviewer voice", () => {
     h.onEvent({ type: "question", question_id: "q", text: "What is the JVM?", is_followup: false, index: 1, total: 5 });
     h.onVoiceUnavailable();
     expect(flow.state.screen).toBe("live");
-    render(<InterviewRoom state={flow.state} onLeave={() => {}} onStartAudio={() => {}} onRetrySpeech={() => {}} />);
+    render(<InterviewRoom state={flow.state} onLeave={() => {}} onStartAudio={() => {}} onRetrySpeech={() => {}} onRestoreCamera={() => {}} />);
     expect(screen.getByText(UNAVAILABLE)).toBeTruthy();
     expect(screen.getByText("What is the JVM?")).toBeTruthy();
   });

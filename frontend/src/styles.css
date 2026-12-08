@@ -22,3 +22,6 @@ main:has(.report) { max-width: 48rem; }
 .avatar .head { fill: #7d93c9; }
 .avatar .body { fill: #4d5f8f; }
 .avatar .eye, .avatar .mouth { fill: #1c2236; }
+.stage { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; justify-content: center; width: 100%; }
+.self-view { margin: 0; max-width: 14rem; text-align: center; }
+.self-view video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; transform: scaleX(-1); }

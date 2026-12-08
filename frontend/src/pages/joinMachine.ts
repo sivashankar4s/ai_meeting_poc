@@ -1,4 +1,5 @@
 import { ApiError } from "../services/api";
+import type { CameraHandle } from "../services/camera";
 import type { RoomClient, RoomHandlers, VoiceLevel } from "../services/room";
 import type { EndReason, Question, SessionStatus } from "../types/session";
 import { applySegment, type Entry } from "./transcript";
@@ -7,7 +8,7 @@ export const AGENT_TIMEOUT_MS = 20_000;
 
 export type Screen =
   | "pre_join" | "requesting_mic" | "connecting" | "waiting_for_agent" | "live"
-  | "mic_denied" | "reconnecting" | "refused" | "agent_unavailable" | "ended";
+  | "mic_denied" | "camera_unavailable" | "reconnecting" | "refused" | "agent_unavailable" | "ended";
 
 export interface State {
   screen: Screen;
@@ -21,6 +22,9 @@ export interface State {
   sessionId: string | null;
   voice: VoiceLevel | null;
   avatarUnavailable: boolean;
+  camera: CameraHandle | null;
+  cameraLost: boolean;
+  cameraError: string;
 }
 
 export interface JoinInput {
@@ -37,10 +41,11 @@ export interface Deps {
     end(id: string, reason: EndReason): Promise<void>;
   };
   requestMic(): Promise<void>;
+  requestCamera(): Promise<CameraHandle>;
   createRoom(handlers: RoomHandlers): RoomClient;
 }
 
-const initial: State = { screen: "pre_join", message: "", micDetected: false, audioBlocked: false, transcript: [], notice: "", question: null, speechFailed: false, sessionId: null, voice: null, avatarUnavailable: false };
+const initial: State = { screen: "pre_join", message: "", micDetected: false, audioBlocked: false, transcript: [], notice: "", question: null, speechFailed: false, sessionId: null, voice: null, avatarUnavailable: false, camera: null, cameraLost: false, cameraError: "" };
 
 const END_MESSAGES: Record<string, string> = {
   all_questions_done: "The interview is complete. Thank you.",
@@ -51,6 +56,13 @@ const END_MESSAGES: Record<string, string> = {
   connection_lost: "The connection was lost.",
   provider_setup_failed: "The interview could not start because a speech or AI service is not set up correctly.",
 };
+const CAMERA_MESSAGES: Record<string, string> = {
+  NotAllowedError: "Camera access was blocked. Allow it in your browser's site settings, then retry.",
+  NotFoundError: "No camera was found. Connect one, then retry.",
+  NotReadableError: "Your camera is being used by another application. Close it, then retry.",
+};
+const cameraMessage = (error: unknown) =>
+  CAMERA_MESSAGES[(error as Error)?.name] ?? "Your camera could not be started. Check it, then retry.";
 const FINISHED: Screen[] = ["refused", "agent_unavailable", "ended"];
 
 export class JoinFlow {
@@ -61,6 +73,7 @@ export class JoinFlow {
   private room?: RoomClient;
   private timer?: ReturnType<typeof setTimeout>;
   private agentPresent = false;
+  private restoring = false;
 
   constructor(private deps: Deps) {}
 
@@ -73,6 +86,11 @@ export class JoinFlow {
 
   private set(patch: Partial<State>) {
     this.state = { ...this.state, ...patch };
+    // one place releases the camera, however the interview finished
+    if (this.finished && this.state.camera) {
+      this.state.camera.stop();
+      this.state = { ...this.state, camera: null, cameraLost: false, cameraError: "" };
+    }
     this.listeners.forEach((l) => l());
   }
 
@@ -81,13 +99,19 @@ export class JoinFlow {
   }
 
   async start(input: JoinInput): Promise<void> {
-    if (!input.consent || !["pre_join", "mic_denied"].includes(this.state.screen)) return;
+    if (!input.consent || !["pre_join", "mic_denied", "camera_unavailable"].includes(this.state.screen)) return;
     this.input = input;
     this.set({ screen: "requesting_mic", message: "" });
     try {
       await this.deps.requestMic(); // before any server call, so a denial leaves no trace
     } catch {
       this.set({ screen: "mic_denied" });
+      return;
+    }
+    try {
+      this.useCamera(await this.deps.requestCamera());
+    } catch (error) {
+      this.set({ screen: "camera_unavailable", message: cameraMessage(error) });
       return;
     }
     this.set({ screen: "connecting" });
@@ -123,6 +147,28 @@ export class JoinFlow {
       this.set({ message: "You left, but the server could not be told." });
     }
     await this.room?.disconnect();
+  }
+
+  restoreCamera = async () => {
+    if (this.restoring || this.finished) return;
+    this.restoring = true;
+    try {
+      const camera = await this.deps.requestCamera();
+      if (this.finished) camera.stop(); // the interview ended while the browser was asking
+      else this.useCamera(camera);
+    } catch (error) {
+      this.set({ cameraError: cameraMessage(error) });
+    } finally {
+      this.restoring = false;
+    }
+  };
+
+  private useCamera(camera: CameraHandle) {
+    this.state.camera?.stop();
+    this.set({ camera, cameraLost: false, cameraError: "" });
+    camera.onChange((cameraLost) => {
+      if (this.state.camera === camera) this.set({ cameraLost });
+    });
   }
 
   retrySpeech = async () => {

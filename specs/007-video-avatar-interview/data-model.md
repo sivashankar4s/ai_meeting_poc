@@ -9,6 +9,7 @@ Nothing is stored. No database, API or report change. The following exists only 
 | screen | adds `camera_unavailable` | entered when the camera cannot be opened, before any server call |
 | camera | camera handle or null | set only between a successful open and release |
 | cameraLost | boolean | true while the open camera delivers no video |
+| cameraError | string | why the last attempt to restore a lost camera failed; empty otherwise |
 | voice | voice level source or null | null before the interviewer's audio arrives |
 | avatarUnavailable | boolean | true when the audio cannot be analysed; never changes `screen` |
 

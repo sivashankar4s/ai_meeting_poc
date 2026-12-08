@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { QuestionView } from "../src/components/InterviewRoom/QuestionView";
 import { JoinFlow } from "../src/pages/joinMachine";
 import type { RoomHandlers } from "../src/services/room";
+import { fakeCamera } from "./fakeCamera";
 
 async function live(endReason: string | null = "all_questions_done") {
   let handlers!: RoomHandlers;
@@ -15,6 +16,7 @@ async function live(endReason: string | null = "all_questions_done") {
       end: async () => {},
     },
     requestMic: async () => {},
+    requestCamera: async () => fakeCamera(),
     createRoom: (h) => ((handlers = h), room),
   });
   await flow.start({ profileId: "p", candidateRef: "c", consent: true });

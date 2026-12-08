@@ -48,16 +48,16 @@ No shared prerequisite: the two stories can be built and tested separately.
 
 ### Tests (write first and see them fail)
 
-- [ ] T007 [P] [US2] Tests in `frontend/tests/camera.test.tsx`: no server call when the camera fails; the message for each error name in [contracts/ui.md](contracts/ui.md); retry succeeds; camera loss sets and clears the warning without leaving the screen; restore asks for the camera again; every track is stopped on ended, refused, interviewer unavailable and leave; the join screen states the camera notice
-- [ ] T008 [US2] Add a stand-in `requestCamera` to the join flow setup in `frontend/tests/joinFlow.test.tsx` and `frontend/tests/question.test.tsx`
+- [X] T007 [P] [US2] Tests in `frontend/tests/camera.test.tsx`: no server call when the camera fails; the message for each error name in [contracts/ui.md](contracts/ui.md); retry succeeds; camera loss sets and clears the warning without leaving the screen; restore asks for the camera again; every track is stopped on ended, refused, interviewer unavailable and leave; the join screen states the camera notice
+- [X] T008 [US2] Add a stand-in `requestCamera` to the join flow setup in `frontend/tests/joinFlow.test.tsx` and `frontend/tests/question.test.tsx`
 
 ### Implementation
 
-- [ ] T009 [P] [US2] Implement `requestCamera` in `frontend/src/services/camera.ts` returning data-model.md `CameraHandle.stream`, `CameraHandle.onChange` and `CameraHandle.stop`, watching `ended`, `mute` and `unmute` ([research.md](research.md) section 4); the video is never published or recorded
-- [ ] T010 [US2] In `frontend/src/pages/joinMachine.ts`: require the camera after the microphone and before any server call; add data-model.md `JoinState.screen` value `camera_unavailable`, `JoinState.camera` and `JoinState.cameraLost`; add a restore action; release the camera in one place whenever a finished screen is entered
-- [ ] T011 [P] [US2] Implement `frontend/src/components/SelfView/SelfView.tsx`: muted local video labelled "You", with the lost-camera alert and restore button; styles in `frontend/src/styles.css`
-- [ ] T012 [US2] In `frontend/src/pages/JoinPage.tsx`, pass `requestCamera` to the flow, state the camera notice before joining, and show the camera error with Retry
-- [ ] T013 [US2] Show the self-view beside the character in `frontend/src/components/InterviewRoom/InterviewRoom.tsx`
+- [X] T009 [P] [US2] Implement `requestCamera` in `frontend/src/services/camera.ts` returning data-model.md `CameraHandle.stream`, `CameraHandle.onChange` and `CameraHandle.stop`, watching `ended`, `mute` and `unmute` ([research.md](research.md) section 4); the video is never published or recorded
+- [X] T010 [US2] In `frontend/src/pages/joinMachine.ts`: require the camera after the microphone and before any server call; add data-model.md `JoinState.screen` value `camera_unavailable`, `JoinState.camera` and `JoinState.cameraLost`; add a restore action; release the camera in one place whenever a finished screen is entered
+- [X] T011 [P] [US2] Implement `frontend/src/components/SelfView/SelfView.tsx`: muted local video labelled "You", with the lost-camera alert and restore button; styles in `frontend/src/styles.css`
+- [X] T012 [US2] In `frontend/src/pages/JoinPage.tsx`, pass `requestCamera` to the flow, state the camera notice before joining, and show the camera error with Retry
+- [X] T013 [US2] Show the self-view beside the character in `frontend/src/components/InterviewRoom/InterviewRoom.tsx`
 
 **Checkpoint**: T007 and all earlier tests pass.
 
