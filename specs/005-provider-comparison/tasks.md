@@ -68,7 +68,7 @@
 
 ### Feasibility report
 
-- [ ] T018 [US1] Draft `docs/feasibility.md` with every FR-030 topic and the 10-minute cost with pricing assumptions (SC-009), drawn from `docs/m1-results.md` to `docs/m4-results.md` and `docs/comparison-results/`; use the measured tokens per evaluation instead of the 500 output tokens assumed in M4; mark each figure as measured, estimated or not measured, and say the agreement labels are unvalidated
+- [X] T018 [US1] Draft `docs/feasibility.md` with every FR-030 topic and the 10-minute cost with pricing assumptions (SC-009), drawn from `docs/m1-results.md` to `docs/m4-results.md` and `docs/comparison-results/`; use the measured tokens per evaluation instead of the 500 output tokens assumed in M4; mark each figure as measured, estimated or not measured, and say the agreement labels are unvalidated
 
 ## Phase 4: Polish
 
