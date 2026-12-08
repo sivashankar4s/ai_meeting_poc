@@ -28,15 +28,15 @@ No shared prerequisite: the two stories can be built and tested separately.
 
 ### Tests (write first and see them fail)
 
-- [ ] T001 [P] [US1] Tests in `frontend/tests/avatar.test.tsx`: mouth opening stays within 0..1, is 0 with no voice or silence, opens on speech and closes within 0.2 s of silence (data-model.md `Mouth opening`); the character is labelled "AI interviewer"; the unavailable message from [contracts/ui.md](contracts/ui.md); the join flow stores and clears the voice and reports unavailability without changing screen
+- [X] T001 [P] [US1] Tests in `frontend/tests/avatar.test.tsx`: mouth opening stays within 0..1, is 0 with no voice or silence, opens on speech and closes within 0.2 s of silence (data-model.md `Mouth opening`); the character is labelled "AI interviewer"; the unavailable message from [contracts/ui.md](contracts/ui.md); the join flow stores and clears the voice and reports unavailability without changing screen
 
 ### Implementation
 
-- [ ] T002 [P] [US1] Implement the level-to-opening function with fast opening and release in `frontend/src/components/Avatar/mouth.ts` (data-model.md `Mouth opening`, `VoiceLevel.level`)
-- [ ] T003 [US1] Implement the inline SVG character in `frontend/src/components/Avatar/Avatar.tsx`: one `requestAnimationFrame` loop that sets the mouth directly on the element (no React state per frame), neutral idle face, no reaction to answers (FR-034), loop stopped on unmount; styles in `frontend/src/styles.css`
-- [ ] T004 [US1] In `frontend/src/services/room.ts`, create an analyser for the interviewer's audio track with `createAudioAnalyser` and the options in [research.md](research.md) section 1; add `onVoice` and `onVoiceUnavailable` to `RoomHandlers`; close the analyser when the track goes or the room disconnects; resume analysis in `startAudio` (data-model.md `VoiceLevel.level`)
-- [ ] T005 [US1] Add data-model.md `JoinState.voice` and `JoinState.avatarUnavailable` to `frontend/src/pages/joinMachine.ts`, fed by the new handlers
-- [ ] T006 [US1] Show the character, or the unavailable message, in `frontend/src/components/InterviewRoom/InterviewRoom.tsx`, keeping the question and transcript as they are (FR-036)
+- [X] T002 [P] [US1] Implement the level-to-opening function with fast opening and release in `frontend/src/components/Avatar/mouth.ts` (data-model.md `Mouth opening`, `VoiceLevel.level`)
+- [X] T003 [US1] Implement the inline SVG character in `frontend/src/components/Avatar/Avatar.tsx`: one `requestAnimationFrame` loop that sets the mouth directly on the element (no React state per frame), neutral idle face, no reaction to answers (FR-034), loop stopped on unmount; styles in `frontend/src/styles.css`
+- [X] T004 [US1] In `frontend/src/services/room.ts`, create an analyser for the interviewer's audio track with `createAudioAnalyser` and the options in [research.md](research.md) section 1; add `onVoice` and `onVoiceUnavailable` to `RoomHandlers`; close the analyser when the track goes or the room disconnects; resume analysis in `startAudio` (data-model.md `VoiceLevel.level`)
+- [X] T005 [US1] Add data-model.md `JoinState.voice` and `JoinState.avatarUnavailable` to `frontend/src/pages/joinMachine.ts`, fed by the new handlers
+- [X] T006 [US1] Show the character, or the unavailable message, in `frontend/src/components/InterviewRoom/InterviewRoom.tsx`, keeping the question and transcript as they are (FR-036)
 
 **Checkpoint**: T001 and earlier frontend tests pass; a stand-in interview shows the character moving with the tone.
 

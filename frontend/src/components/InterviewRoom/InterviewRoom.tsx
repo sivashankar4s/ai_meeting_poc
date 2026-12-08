@@ -1,4 +1,5 @@
 import type { State } from "../../pages/joinMachine";
+import { Avatar } from "../Avatar/Avatar";
 import { InterviewControls } from "../InterviewControls/InterviewControls";
 import { TranscriptPanel } from "../TranscriptPanel/TranscriptPanel";
 import { QuestionView } from "./QuestionView";
@@ -25,6 +26,7 @@ export function InterviewRoom({ state, onLeave, onStartAudio, onRetrySpeech }: P
       <p role="status">{STATUS[state.screen] ?? state.message}</p>
       {inRoom && (
         <>
+          <Avatar voice={state.voice} unavailable={state.avatarUnavailable} />
           {state.question && <QuestionView question={state.question} speechFailed={state.speechFailed} onRetry={onRetrySpeech} />}
           <p>{state.micDetected ? "✓ Microphone detected." : "Say something to test your microphone."}</p>
           {state.audioBlocked && <button type="button" onClick={onStartAudio}>Enable sound</button>}

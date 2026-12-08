@@ -1,5 +1,5 @@
 import { ApiError } from "../services/api";
-import type { RoomClient, RoomHandlers } from "../services/room";
+import type { RoomClient, RoomHandlers, VoiceLevel } from "../services/room";
 import type { EndReason, Question, SessionStatus } from "../types/session";
 import { applySegment, type Entry } from "./transcript";
 
@@ -19,6 +19,8 @@ export interface State {
   question: Question | null;
   speechFailed: boolean;
   sessionId: string | null;
+  voice: VoiceLevel | null;
+  avatarUnavailable: boolean;
 }
 
 export interface JoinInput {
@@ -38,7 +40,7 @@ export interface Deps {
   createRoom(handlers: RoomHandlers): RoomClient;
 }
 
-const initial: State = { screen: "pre_join", message: "", micDetected: false, audioBlocked: false, transcript: [], notice: "", question: null, speechFailed: false, sessionId: null };
+const initial: State = { screen: "pre_join", message: "", micDetected: false, audioBlocked: false, transcript: [], notice: "", question: null, speechFailed: false, sessionId: null, voice: null, avatarUnavailable: false };
 
 const END_MESSAGES: Record<string, string> = {
   all_questions_done: "The interview is complete. Thank you.",
@@ -174,6 +176,8 @@ export class JoinFlow {
       },
       onDisconnected: () => void this.disconnected(),
       onAudioBlocked: (audioBlocked) => this.set({ audioBlocked }),
+      onVoice: (voice) => this.set(voice ? { voice, avatarUnavailable: false } : { voice }),
+      onVoiceUnavailable: () => this.set({ voice: null, avatarUnavailable: true }),
     };
   }
 

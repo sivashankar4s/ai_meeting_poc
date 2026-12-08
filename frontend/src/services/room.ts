@@ -1,4 +1,4 @@
-import { ParticipantKind, Room, RoomEvent, Track } from "livekit-client";
+import { createAudioAnalyser, ParticipantKind, Room, RoomEvent, Track } from "livekit-client";
 import type { Entry } from "../pages/transcript";
 import type { RoomEvent_ } from "../types/session";
 
@@ -10,6 +10,26 @@ export interface RoomHandlers {
   onReconnected(): void;
   onDisconnected(): void;
   onAudioBlocked(blocked: boolean): void;
+  onVoice(voice: VoiceLevel | null): void;
+  onVoiceUnavailable(): void;
+}
+
+export interface VoiceLevel {
+  /** How loud the interviewer is right now, 0..1. */
+  level(): number;
+  close(): void;
+}
+
+// the library's defaults are meant for a speaking indicator and would hold the mouth open
+const ANALYSER = { fftSize: 512, smoothingTimeConstant: 0.3, minDecibels: -90, maxDecibels: -10 };
+
+export function listenTo(track: Parameters<typeof createAudioAnalyser>[0]) {
+  const { calculateVolume, analyser, cleanup } = createAudioAnalyser(track, ANALYSER);
+  return {
+    level: calculateVolume,
+    close: () => void cleanup(),
+    resume: () => (analyser.context as AudioContext).resume(), // needed if the browser suspended it
+  };
 }
 
 export interface RoomClient {
@@ -22,15 +42,33 @@ export interface RoomClient {
 export function createRoom(handlers: RoomHandlers): RoomClient {
   const room = new Room();
   const elements: HTMLMediaElement[] = [];
+  let voice: { track: Track; source: ReturnType<typeof listenTo> } | undefined;
+  const dropVoice = () => {
+    if (!voice) return;
+    voice.source.close();
+    voice = undefined;
+    handlers.onVoice(null);
+  };
   room
     .on(RoomEvent.ParticipantConnected, (p) => {
       if (p.kind === ParticipantKind.AGENT) handlers.onAgentPresent();
     })
-    .on(RoomEvent.TrackSubscribed, (track) => {
+    .on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
       if (track.kind !== Track.Kind.Audio) return;
       const element = track.attach();
       elements.push(element);
       document.body.appendChild(element);
+      if (participant.kind !== ParticipantKind.AGENT) return;
+      dropVoice();
+      try {
+        voice = { track, source: listenTo(track as Parameters<typeof listenTo>[0]) };
+        handlers.onVoice(voice.source);
+      } catch {
+        handlers.onVoiceUnavailable(); // the sound still plays
+      }
+    })
+    .on(RoomEvent.TrackUnsubscribed, (track) => {
+      if (voice?.track === track) dropVoice();
     })
     .on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) => {
       if (topic === "interview.events") handlers.onEvent(JSON.parse(new TextDecoder().decode(payload)));
@@ -40,6 +78,7 @@ export function createRoom(handlers: RoomHandlers): RoomClient {
     .on(RoomEvent.AudioPlaybackStatusChanged, () => handlers.onAudioBlocked(!room.canPlaybackAudio))
     .on(RoomEvent.Disconnected, () => {
       elements.splice(0).forEach((e) => e.remove());
+      dropVoice();
       handlers.onDisconnected();
     });
 
@@ -63,7 +102,10 @@ export function createRoom(handlers: RoomHandlers): RoomClient {
       handlers.onAudioBlocked(!room.canPlaybackAudio);
     },
     disconnect: () => room.disconnect(),
-    startAudio: () => room.startAudio(),
+    async startAudio() {
+      await room.startAudio();
+      await voice?.source.resume();
+    },
     async retrySpeech() {
       const agent = [...room.remoteParticipants.values()].find((p) => p.kind === ParticipantKind.AGENT);
       if (agent) await room.localParticipant.performRpc({ destinationIdentity: agent.identity, method: "retry_speech", payload: "" });

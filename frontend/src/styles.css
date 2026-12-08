@@ -17,3 +17,8 @@ main:has(.report) { max-width: 48rem; }
 .report .scroll { overflow-x: auto; }
 .report table { border-collapse: collapse; width: 100%; }
 .report th, .report td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #8884; }
+.avatar { margin: 0; justify-self: center; text-align: center; }
+.avatar svg { width: 12rem; height: 12rem; }
+.avatar .head { fill: #7d93c9; }
+.avatar .body { fill: #4d5f8f; }
+.avatar .eye, .avatar .mouth { fill: #1c2236; }
