@@ -1,15 +1,16 @@
 # AI Mock Interview POC
 
-Specs are in `specs/` (start at `specs/000-overview/spec.md`). Implemented so far: feature 001,
-joining a live interview room, and feature 002, speech
-transcription, and feature 003, the adaptive voice interview, and
-feature 004, the report with cost.
+Specs are in `specs/` (start at `specs/000-overview/spec.md`). Implemented so far: joining a live
+interview room (001), speech transcription (002), the adaptive voice interview (003), the report
+with cost (004) and video with an animated interviewer (007). Provider comparison (005) is partly
+built: the model comparison only.
 
 > **Do not expose this application publicly or use real candidate data.** It has no authentication.
 
 ## Run (Windows, no Docker)
 
-Prerequisites: Python 3.13 with `uv`, Node 22, PostgreSQL 16.
+Prerequisites: Python 3.13 with `uv`, Node 22, PostgreSQL 16, and a desktop browser with a camera and
+microphone.
 
 Local services live in `.local/` (not committed). On a new machine, download
 `livekit-server` for Windows from https://github.com/livekit/livekit/releases into
@@ -51,6 +52,16 @@ Open http://127.0.0.1:5173.
 
 Docker is not used. `docker-compose.yml` is kept, untested, for possible later use.
 
+## Camera and animated interviewer
+
+**A camera is required to join.** The candidate's video is shown only to the candidate: it is not
+published to the room, stored, analysed or sent to any AI service. If the camera stops during an
+interview, a warning offers to turn it back on and the interview continues.
+
+The interviewer appears as a drawn character whose mouth opens with the loudness of its voice. It is
+drawn in the browser, needs no extra service or key, and does not react to how answers are assessed.
+With the stand-in voice (a tone) it only shows that the mouth follows the sound.
+
 ## Speech-to-text
 
 `.env` defaults to `STT_PROVIDER=fake`, which writes "test utterance N" instead of your words and
@@ -67,7 +78,7 @@ Deepgram**, so use test content only. If `.env.example` changed, copy the new se
 Turn detection and voice activity detection run locally; no LiveKit Cloud account is used.
 
 Measure technical-term accuracy: read `backend/tests/audio/script.md` in a session, then
-`cd backend; uv run python -m app.evaluation.accuracy <session_id>` (the ID is in `.local\logsgent.err.log`
+`cd backend; uv run python -m app.evaluation.accuracy <session_id>` (the ID is in `.local\logs\agent.err.log`
 or `agent.log`).
 
 ## Interview: evaluation and voice

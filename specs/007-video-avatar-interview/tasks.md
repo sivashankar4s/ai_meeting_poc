@@ -64,13 +64,13 @@ No shared prerequisite: the two stories can be built and tested separately.
 ## Phase 5: Polish
 
 - [ ] T014 [P] Add an opt-in console log (a `localStorage` flag) of voice-threshold and mouth open/close times in `frontend/src/components/Avatar/Avatar.tsx`, for SC-012
-- [ ] T015 [P] Update `README.md`: a camera is required, how video is handled, the character
+- [X] T015 [P] Update `README.md`: a camera is required, how video is handled, the character
 - [ ] T016 Run `npm test` and `npm run build` in `frontend/` and `uv run pytest` in `backend/`; fix failures
 - [ ] T017 Run the [quickstart.md](quickstart.md) checks in a browser, using a fake camera where possible, and record them, including what was not run, in `docs/m6-results.md`
 - [ ] T018 With the real voice, measure mouth timing per spoken line (SC-012), tune the analyser options if needed, and record in `docs/m6-results.md`
 - [ ] T019 Compare response delay with and without the feature using `app.evaluation.run_check` (SC-014) and record in `docs/m6-results.md`
 - [ ] T020 Ask five test candidates whether the mouth matched the speech (SC-013) and record the answers in `docs/m6-results.md`
-- [ ] T021 [P] Record the scope change in the feature table of `specs/000-overview/spec.md` and add video and the animated interviewer to the limitations or findings in `docs/feasibility.md`
+- [X] T021 [P] Record the scope change in the feature table of `specs/000-overview/spec.md` and add video and the animated interviewer to the limitations or findings in `docs/feasibility.md`
 
 ## Dependencies & Execution Order
 

@@ -22,6 +22,9 @@ cost. *Estimated* means calculated from stated assumptions. *Not measured* means
 A candidate joins from a desktop browser, hears questions, answers by voice, and gets up to one
 follow-up per question. A report then shows the transcript, assessments and cost.
 
+Video was added on 8 December, after the real interviews described below: the candidate must have a
+camera, which only they see, and the interviewer appears as an animated character.
+
 | Part | Service used |
 |---|---|
 | Live audio | LiveKit, self-hosted on one Windows machine |
@@ -44,6 +47,20 @@ placeholder questions.
 | 10 of 10 consecutive full interviews completed with no follow-up or question limit broken | Stand-in |
 | A short network drop and reconnection | Not measured end to end |
 | Behaviour over a real network, on other devices or with several interviews at once | Not measured |
+
+### Video and animated interviewer
+
+| Finding | Basis |
+|---|---|
+| The mouth follows the voice, starting within 20 ms and stopping within 70 ms (target 200 ms) | Browser test with a recorded greeting, not in an interview |
+| The candidate's video never reaches the server; only the microphone is sent | Browser test with a fake camera, and enforced by the room access rules |
+| No added provider cost: the character is drawn in the candidate's browser | By design |
+| Whether people find the lip sync convincing (target 4 of 5) | Not measured |
+| Behaviour with real cameras, and effect on response time | Not measured |
+
+The character is deliberately simple. Its mouth opens and closes with volume and does not form
+letter shapes. If a lifelike interviewer is needed, a hosted avatar service would have to be
+assessed for cost and delay.
 
 ### Transcription accuracy
 
@@ -136,6 +153,7 @@ None of these have been tried.
 - The cost of an assessment cancelled because the candidate resumed speaking is not captured.
 - No login or access control: anyone with access to the machine can open any report.
 - Optional recording is not built.
+- A camera is required, which excludes candidates without one.
 - Only one vendor has been tried for each speech service. Changing between real and stand-in
   services needs only configuration; changing vendor needs a new adapter.
 
@@ -147,10 +165,12 @@ None of these have been tried.
 2. Read the transcription script aloud and score it.
 3. Run at least 10 real 10-minute interviews, to measure response time and completion, and compare
    cost with the vendors' dashboards.
-4. Have two or three listeners rate the voice.
+4. Have two or three listeners rate the voice, and five test candidates judge the lip sync.
 
 **Before any production use:**
 - Login, access control, and rules for how long recordings and transcripts are kept.
+- Reconsider the camera requirement, including accessibility, since the interview does not use the
+  video.
 - Candidate consent wording and data-processing terms with each vendor reviewed.
 - Human review of every assessment, and checks for unfair results across accents.
 - A deployment that works over real networks, load testing, monitoring and recovery of
@@ -159,7 +179,7 @@ None of these have been tried.
 
 ## Sources
 
-Milestone results `m1-results.md` to `m4-results.md`; the model comparison in
+Milestone results `m1-results.md` to `m4-results.md` and `m6-results.md`; the model comparison in
 `comparison-results/llm-20261208T050312Z-0c72.md`; and usage and timing stored in the local
 database for session `8e216993`. The M3 and M4 documents were written before that session and say
 no real services had been used.

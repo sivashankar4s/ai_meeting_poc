@@ -24,6 +24,10 @@ and compares providers), AI Interviewer (automated participant).
 - Q: How is a time-limit ending recorded? → A: State is COMPLETED with an end reason; unasked questions are marked not asked.
 - Q: Is recording in scope? → A: Yes, optional audio recording, off by default, only with explicit consent.
 
+### Session 2026-12-08
+
+- Q: Can the scope be extended with video and an interviewer avatar? → A: Yes (feature 007): an animated character drawn in the browser, and a required camera whose video is only shown to the candidate.
+
 ## Features
 
 | Spec | Title | Priority | Depends on | Requirements |
@@ -34,6 +38,7 @@ and compares providers), AI Interviewer (automated participant).
 | [004-interview-report-cost](../004-interview-report-cost/spec.md) | Interview report with usage and cost | P4 | 001, 002, 003 | FR-020, FR-021, FR-022, FR-023, FR-024, FR-025 |
 | [005-provider-comparison](../005-provider-comparison/spec.md) | Compare providers and judge feasibility | P5 | 003, 004 | FR-028, FR-030 |
 | [006-consent-recording](../006-consent-recording/spec.md) | Optional recording with consent | P6 | 001 | FR-031 |
+| [007-video-avatar-interview](../007-video-avatar-interview/spec.md) | Video interview with an animated interviewer | P7 | 001, 003 | FR-032 to FR-040 |
 
 ## Cross-feature rules
 
