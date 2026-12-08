@@ -1,0 +1,171 @@
+# Synthetic answers for the model comparison (app.evaluation.compare).
+# question_id is the 1-based position of the question in app/config/profiles/senior_java.yaml.
+# The labels were written by a developer's assistant, not a competency lead: set labelled_by to the
+# labeller's role (not a name) once a lead has confirmed or corrected them.
+
+- id: q1-correct
+  question_id: 1
+  category: correct
+  expected_assessment: STRONG
+  labelled_by: unvalidated
+  answer_text: >
+    If two objects are equal according to equals, they have to return the same hash code. So when
+    you override equals you also override hashCode, otherwise a HashMap or HashSet can fail to find
+    the object. The reverse is not required, two unequal objects can share a hash code.
+- id: q1-partial
+  question_id: 1
+  category: partial
+  expected_assessment: PARTIALLY_CORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    equals compares whether two objects are the same in content, and hashCode gives a number that
+    hash based collections use. Um, you normally override both of them together.
+- id: q1-incorrect
+  question_id: 1
+  category: incorrect
+  expected_assessment: INCORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    They are independent. Two equal objects can return different hash codes without any problem,
+    because the hash code is just the memory address and HashMap only uses equals.
+- id: q1-incomplete
+  question_id: 1
+  category: incomplete
+  expected_assessment: NOT_DEMONSTRATED
+  labelled_by: unvalidated
+  answer_text: >
+    So equals and hashCode, they are both methods on Object, and, yeah, I would have to look up
+    how they relate.
+
+- id: q2-correct
+  question_id: 2
+  category: correct
+  expected_assessment: STRONG
+  labelled_by: unvalidated
+  answer_text: >
+    The garbage collector frees heap memory used by objects that are no longer reachable from any
+    GC root, such as thread stacks or static fields, so we do not release memory by hand.
+- id: q2-partial
+  question_id: 2
+  category: partial
+  expected_assessment: PARTIALLY_CORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    It cleans up memory automatically in the JVM so the developer does not have to free it. I think
+    it runs when the heap is getting full.
+- id: q2-incorrect
+  question_id: 2
+  category: incorrect
+  expected_assessment: INCORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    The garbage collector deletes objects as soon as a method returns, even if something else still
+    holds a reference to them, and it also closes your open files and database connections.
+- id: q2-incomplete
+  question_id: 2
+  category: incomplete
+  expected_assessment: NOT_DEMONSTRATED
+  labelled_by: unvalidated
+  answer_text: >
+    Garbage collector, yes, it is part of the JVM. There are a few types of it. I do not remember
+    what exactly it does.
+
+- id: q3-correct
+  question_id: 3
+  category: correct
+  expected_assessment: STRONG
+  labelled_by: unvalidated
+  answer_text: >
+    Runnable's run method returns nothing. Callable's call method returns a value, which we get
+    through a Future once an executor has run the task. Callable can also throw checked exceptions.
+- id: q3-partial
+  question_id: 3
+  category: partial
+  expected_assessment: PARTIALLY_CORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    Runnable is used for a task that runs on a thread and it does not return anything. Callable is
+    also for tasks, mostly with an executor service.
+- id: q3-incorrect
+  question_id: 3
+  category: incorrect
+  expected_assessment: INCORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    Runnable returns a result and Callable is only for tasks that have no return value.
+- id: q3-incomplete
+  question_id: 3
+  category: incomplete
+  expected_assessment: NOT_DEMONSTRATED
+  labelled_by: unvalidated
+  answer_text: >
+    I have heard of both, they are interfaces for multithreading, but I am not sure about the
+    difference.
+
+- id: q4-correct
+  question_id: 4
+  category: correct
+  expected_assessment: STRONG
+  labelled_by: unvalidated
+  answer_text: >
+    Spring Boot looks at what is on the classpath and at the configured properties, and creates
+    sensible beans from that. For example with a database driver present and a datasource URL set it
+    builds a DataSource, unless you have defined your own bean.
+- id: q4-partial
+  question_id: 4
+  category: partial
+  expected_assessment: PARTIALLY_CORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    It means Spring Boot configures a lot of things for you by default, so you write much less XML
+    or configuration code than in plain Spring.
+- id: q4-incorrect
+  question_id: 4
+  category: incorrect
+  expected_assessment: INCORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    Auto-configuration is a build step that generates Java source files for every bean before
+    compilation, and you then edit those files by hand.
+- id: q4-incomplete
+  question_id: 4
+  category: incomplete
+  expected_assessment: NOT_DEMONSTRATED
+  labelled_by: unvalidated
+  answer_text: >
+    Auto-configuration in Spring Boot, there is an annotation for it, and, sorry, I cannot explain
+    it right now.
+
+- id: q5-correct
+  question_id: 5
+  category: correct
+  expected_assessment: STRONG
+  labelled_by: unvalidated
+  answer_text: >
+    I set a timeout on every downstream call so threads do not hang, and put a circuit breaker
+    around it, so after repeated failures we fail fast and return a fallback, then try again after
+    a cool down.
+- id: q5-partial
+  question_id: 5
+  category: partial
+  expected_assessment: PARTIALLY_CORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    I would configure a timeout on the client and retry the request a couple of times with some
+    backoff, and log the error if it still fails.
+- id: q5-incorrect
+  question_id: 5
+  category: incorrect
+  expected_assessment: INCORRECT
+  labelled_by: unvalidated
+  answer_text: >
+    I would remove all timeouts and keep retrying in a loop until the other service answers, so no
+    request is ever lost.
+- id: q5-incomplete
+  question_id: 5
+  category: incomplete
+  expected_assessment: NOT_DEMONSTRATED
+  labelled_by: unvalidated
+  answer_text: >
+    When the downstream service fails, then we, um, we handle it somehow. I have not really worked
+    on that part.

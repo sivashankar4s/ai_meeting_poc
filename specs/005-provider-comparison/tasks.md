@@ -19,7 +19,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Ignore recordings and generated audio (`backend/tests/audio/*.wav`, `docs/comparison-results/**/*.wav`) in `.gitignore`; voice recordings are not committed
+- [X] T001 [P] Ignore recordings and generated audio (`backend/tests/audio/*.wav`, `docs/comparison-results/**/*.wav`) in `.gitignore`; voice recordings are not committed
 - [ ] T002 [P] Check current LiveKit Agents documentation for the AssemblyAI STT and Cartesia TTS plugins (constructor arguments, key terms, usage metrics) and the vendors' public prices; record both, with URLs and date, in `specs/005-provider-comparison/research.md`. Omit a price that cannot be confirmed
 
 ## Phase 2: Foundational (blocks the story)
@@ -36,10 +36,10 @@
 
 ### LLM comparison
 
-- [ ] T004 [P] [US1] Tests in `backend/tests/unit/test_compare.py`, with stand-in LLMs: answer file validation; without `--yes` no calls are made; each model gets identical `EvaluationInput`; a failed or invalid reply becomes a row and the run continues; agreement, consistency, invalid rate, p50/p90 latency and cost in the summary; unknown price shown as unknown; exit code 2 for bad configuration
-- [ ] T005 [P] [US1] Write at least 20 synthetic answers, 5 per category, in `backend/tests/data/answers.yaml`, per data-model.md `Labelled answer.id`, `Labelled answer.question_id`, `Labelled answer.answer_text`, `Labelled answer.category`, `Labelled answer.expected_assessment`, `Labelled answer.labelled_by`; set `labelled_by: unvalidated` until a competency lead confirms the labels
-- [ ] T006 [US1] Implement `--kind llm` in `backend/app/evaluation/compare.py` per [contracts/cli.md](contracts/cli.md), using `create_llm`, `schema.check` and `telemetry.pricing.cost`, concurrency 1; the pre-run estimate assumes 1,200 input and 500 output tokens per call
-- [ ] T007 [US1] In `backend/app/evaluation/compare.py`, write the CSV and a side-by-side Markdown summary to `--out`, per data-model.md `Result row.run_id`, `Result row.provider`, `Result row.model`, `Result row.input_id`, `Result row.repeat`, `Result row.output assessment`, `Result row.agrees`, `Result row.latency_ms`, `Result row.units`, `Result row.cost_usd`, `Result row.outcome`; add a `requested_model` column (a refusal fallback can answer with another model), group by it, and update `specs/005-provider-comparison/data-model.md`; state in the summary when any label is `unvalidated`
+- [X] T004 [P] [US1] Tests in `backend/tests/unit/test_compare.py`, with stand-in LLMs: answer file validation; without `--yes` no calls are made; each model gets identical `EvaluationInput`; a failed or invalid reply becomes a row and the run continues; agreement, consistency, invalid rate, p50/p90 latency and cost in the summary; unknown price shown as unknown; exit code 2 for bad configuration
+- [X] T005 [P] [US1] Write at least 20 synthetic answers, 5 per category, in `backend/tests/data/answers.yaml`, per data-model.md `Labelled answer.id`, `Labelled answer.question_id`, `Labelled answer.answer_text`, `Labelled answer.category`, `Labelled answer.expected_assessment`, `Labelled answer.labelled_by`; set `labelled_by: unvalidated` until a competency lead confirms the labels
+- [X] T006 [US1] Implement `--kind llm` in `backend/app/evaluation/compare.py` per [contracts/cli.md](contracts/cli.md), using `create_llm`, `schema.check` and `telemetry.pricing.cost`, concurrency 1; the pre-run estimate assumes 1,200 input and 500 output tokens per call
+- [X] T007 [US1] In `backend/app/evaluation/compare.py`, write the CSV and a side-by-side Markdown summary to `--out`, per data-model.md `Result row.run_id`, `Result row.provider`, `Result row.model`, `Result row.input_id`, `Result row.repeat`, `Result row.output assessment`, `Result row.agrees`, `Result row.latency_ms`, `Result row.units`, `Result row.cost_usd`, `Result row.outcome`; add a `requested_model` column (a refusal fallback can answer with another model), group by it, and update `specs/005-provider-comparison/data-model.md`; state in the summary when any label is `unvalidated`
 
 **Checkpoint**: T004 passes; a stand-in run produces the CSV and summary.
 

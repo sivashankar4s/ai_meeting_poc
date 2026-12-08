@@ -8,3 +8,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .local/
+# voice recordings and generated audio are not committed
+backend/tests/audio/*.wav
+docs/comparison-results/**/*.wav
